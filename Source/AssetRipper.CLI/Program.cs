@@ -1,4 +1,5 @@
 ﻿using CommandLine;
+using AssetRipper.Import.Logging;
 
 namespace AssetRipper.CLI;
 
@@ -31,12 +32,19 @@ class Program
     //   Console.WriteLine($"ERROR: Target path {targetPath} already exists! Use -f to overwrite.");
     //   return;
     // }
-
     Directory.CreateDirectory(targetPath);
+
+    string[]? sourcePaths = [inputPath];
+
+    GUI.Web.GameFileLoader.LoadAndProcess(sourcePaths);
+
   }
 
   static void Main(string[] args)
   {
+    Logger.Add(new ConsoleLogger(false));
+    Logger.Error(LogCategory.General, "Logging like heroes....");
+
     Parser.Default.ParseArguments<Options>(args).WithParsed<Options>(o =>
     {
       bool inputExists = File.Exists(o.InputPath);
