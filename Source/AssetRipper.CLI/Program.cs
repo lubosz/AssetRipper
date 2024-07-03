@@ -22,7 +22,17 @@ class Program
     string outputDirectoryName = Path.GetFileNameWithoutExtension(inputPath);
     Console.WriteLine($"Extracting {fileName}...");
     outputPath ??= Directory.GetCurrentDirectory();
-    Console.WriteLine($"Target path: {outputPath}/{outputDirectoryName}");
+
+
+    string targetPath = Path.Combine(outputPath, outputDirectoryName);
+    Console.WriteLine($"Target path: {targetPath}");
+
+    // if (Directory.Exists(targetPath)) {
+    //   Console.WriteLine($"ERROR: Target path {targetPath} already exists! Use -f to overwrite.");
+    //   return;
+    // }
+
+    Directory.CreateDirectory(targetPath);
   }
 
   static void Main(string[] args)
