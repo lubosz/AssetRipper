@@ -16,21 +16,37 @@ class Program
     public bool Verbose { get; set; }
   }
 
+  static void ExtractAsset(string inputPath, string? outputPath) {
+    Console.WriteLine($"Extracting {inputPath}...");
+    if (outputPath == null) {
+      Console.WriteLine("To here!");
+    } else {
+      Console.WriteLine($"Target path: {outputPath}");
+    }
+  }
+
   static void Main(string[] args)
   {
     Parser.Default.ParseArguments<Options>(args).WithParsed<Options>(o =>
     {
-      Console.WriteLine($"input: {o.InputPath} output: {o.OutputPath} verbose: {o.Verbose}");
-
       bool inputExists = File.Exists(o.InputPath);
       if (!inputExists)
       {
         Console.WriteLine($"ERROR: Input path `{o.InputPath}` does not exist!");
+        return;
       }
-      else
-      {
-        Console.WriteLine($"GREAT SUCCESS: Input path `{o.InputPath}` does exist!");
+
+      if (o.OutputPath != null) {
+        bool outputExists = Directory.Exists(o.OutputPath);
+        if (!outputExists)
+        {
+          Console.WriteLine($"ERROR: Output path `{o.OutputPath}` does not exist!");
+          return;
+        }
       }
+
+      ExtractAsset(o.InputPath, o.OutputPath);
+
     });
   }
 }
