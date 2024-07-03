@@ -21,15 +21,15 @@ class Program
 
     string fileName = Path.GetFileName(inputPath);
     string outputDirectoryName = Path.GetFileNameWithoutExtension(inputPath);
-    Console.WriteLine($"Extracting {fileName}...");
+    Logger.Info($"Extracting {fileName}...");
     outputPath ??= Directory.GetCurrentDirectory();
 
 
     string targetPath = Path.Combine(outputPath, outputDirectoryName);
-    Console.WriteLine($"Target path: {targetPath}");
+    Logger.Debug($"Target path: {targetPath}");
 
     // if (Directory.Exists(targetPath)) {
-    //   Console.WriteLine($"ERROR: Target path {targetPath} already exists! Use -f to overwrite.");
+    //   Logger.Error($"Target path {targetPath} already exists! Use -f to overwrite.");
     //   return;
     // }
     Directory.CreateDirectory(targetPath);
@@ -43,14 +43,13 @@ class Program
   static void Main(string[] args)
   {
     Logger.Add(new ConsoleLogger(false));
-    Logger.Error(LogCategory.General, "Logging like heroes....");
 
     Parser.Default.ParseArguments<Options>(args).WithParsed<Options>(o =>
     {
       bool inputExists = File.Exists(o.InputPath);
       if (!inputExists)
       {
-        Console.WriteLine($"ERROR: Input path `{o.InputPath}` does not exist!");
+        Logger.Error($"Input path `{o.InputPath}` does not exist!");
         return;
       }
 
@@ -58,7 +57,7 @@ class Program
         bool outputExists = Directory.Exists(o.OutputPath);
         if (!outputExists)
         {
-          Console.WriteLine($"ERROR: Output path `{o.OutputPath}` does not exist!");
+          Logger.Error($"Output path `{o.OutputPath}` does not exist!");
           return;
         }
       }
