@@ -17,12 +17,12 @@ class Program
   }
 
   static void ExtractAsset(string inputPath, string? outputPath) {
-    Console.WriteLine($"Extracting {inputPath}...");
-    if (outputPath == null) {
-      Console.WriteLine("To here!");
-    } else {
-      Console.WriteLine($"Target path: {outputPath}");
-    }
+
+    string fileName = Path.GetFileName(inputPath);
+    string outputDirectoryName = Path.GetFileNameWithoutExtension(inputPath);
+    Console.WriteLine($"Extracting {fileName}...");
+    outputPath ??= Directory.GetCurrentDirectory();
+    Console.WriteLine($"Target path: {outputPath}/{outputDirectoryName}");
   }
 
   static void Main(string[] args)
