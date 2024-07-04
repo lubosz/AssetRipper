@@ -1,5 +1,6 @@
 ﻿using CommandLine;
 using AssetRipper.Import.Logging;
+using AssetRipper.Primitives;
 
 namespace AssetRipper.CLI;
 
@@ -13,31 +14,39 @@ class Program
     [Option('o', "output", Required = false, HelpText = "Output path.")]
     public string? OutputPath { get; set; }
 
-    [Option('v', "verbose", Required = false, HelpText = "Set output to verbose messages.")]
-    public bool Verbose { get; set; }
+    [Option('f', "force", Required = false, HelpText = "Force overwrite output.")]
+    public bool Force { get; set; }
+
+    [Option('u', "unity-version", Required = false, HelpText = "Force Unity version for decoding.")]
+    public string? Version { get; set; }
   }
 
-  static void ExtractAsset(string inputPath, string? outputPath) {
+  static void ExtractAsset(Options o) {
 
-    string fileName = Path.GetFileName(inputPath);
-    string outputDirectoryName = Path.GetFileNameWithoutExtension(inputPath);
+    string fileName = Path.GetFileName(o.InputPath);
+    string outputDirectoryName = Path.GetFileNameWithoutExtension(o.InputPath);
     Logger.Info($"Extracting {fileName}...");
-    outputPath ??= Directory.GetCurrentDirectory();
+    o.OutputPath ??= Directory.GetCurrentDirectory();
 
-
-    string targetPath = Path.Combine(outputPath, outputDirectoryName);
+    string targetPath = Path.Combine(o.OutputPath, outputDirectoryName);
     Logger.Debug($"Target path: {targetPath}");
 
-    // if (Directory.Exists(targetPath)) {
-    //   Logger.Error($"Target path {targetPath} already exists! Use -f to overwrite.");
-    //   return;
-    // }
+    if (Directory.Exists(targetPath) && !o.Force) {
+      Logger.Error($"Target path {targetPath} already exists! Use -f to overwrite.");
+      return;
+    }
+
     Directory.CreateDirectory(targetPath);
 
-    string[]? sourcePaths = [inputPath];
+    string[]? sourcePaths = [o.InputPath];
+
+    if (o.Version != null) {
+      GUI.Web.GameFileLoader.Settings.ImportSettings.DefaultVersion = UnityVersion.Parse(o.Version);
+    }
 
     GUI.Web.GameFileLoader.LoadAndProcess(sourcePaths);
 
+    GUI.Web.GameFileLoader.Export(targetPath);
   }
 
   static void Main(string[] args)
@@ -61,9 +70,7 @@ class Program
           return;
         }
       }
-
-      ExtractAsset(o.InputPath, o.OutputPath);
-
+      ExtractAsset(o);
     });
   }
 }
