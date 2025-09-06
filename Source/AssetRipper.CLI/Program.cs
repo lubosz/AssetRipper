@@ -49,7 +49,7 @@ class Program
     GUI.Web.GameFileLoader.Export(targetPath);
   }
 
-  static void Main(string[] args)
+  static int Main(string[] args)
   {
     Logger.Add(new ConsoleLogger(false));
 
@@ -72,5 +72,7 @@ class Program
       }
       ExtractAsset(o);
     });
+
+    return 0;
   }
 }
